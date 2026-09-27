@@ -1,20 +1,21 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Equb Owner Admin Panel
 
-# Run and deploy your AI Studio app
+Web dashboard for equb owners/admins: manage equbs, members, payments, lottery rounds, payouts, reports and notifications. Talks to the Django backend (`../Equb_App_Backend`) through its `/api/owner/` routes.
 
-This contains everything you need to run your app locally.
+## Stack
+React 18, Vite 5, TypeScript, react-router-dom 6 (hash router), Tailwind CSS 3 (PostCSS), axios, zod, react-hot-toast.
 
-View your app in AI Studio: https://ai.studio/apps/drive/1Ou-As8CyX4d5RS8_fD15GIRHyqyZX7Ov
+## Run locally
+```bash
+pnpm install
+cp .env.local.example .env.local   # then set VITE_API_BASE_URL
+pnpm dev                            # http://localhost:3000
+```
+`VITE_API_BASE_URL` is the backend origin (e.g. `http://localhost:8000`). The app appends `/api/owner` itself.
 
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Build
+```bash
+pnpm build      # runs tsc, then vite build -> dist/
+pnpm preview
+```
+Deploy `dist/` as a static site. The app uses a hash router, so no server rewrite rules are needed. Set `VITE_API_BASE_URL` in the hosting provider's environment to the production API origin.
