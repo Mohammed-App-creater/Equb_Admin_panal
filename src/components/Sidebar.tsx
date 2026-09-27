@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { SUPPORT_MAILTO } from '../constants/support';
 import { NavLink } from 'react-router-dom';
 
 interface SidebarProps {
@@ -87,7 +88,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Support</p>
               <p className="text-sm text-slate-300">Need help with your Equb?</p>
               <a
-                href="mailto:support@equblink.com"
+                href={SUPPORT_MAILTO}
                 className="mt-3 w-full rounded-lg bg-slate-700 py-2 text-xs font-bold text-white hover:bg-slate-600 text-center block"
               >
                 Contact Admin

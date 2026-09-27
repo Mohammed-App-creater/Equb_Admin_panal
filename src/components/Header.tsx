@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import ThemeToggle from './ThemeToggle';
 
@@ -9,6 +9,19 @@ interface HeaderProps {
 
 const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   const { user, logout } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onClickOutside);
+    return () => document.removeEventListener('mousedown', onClickOutside);
+  }, [menuOpen]);
+
+  const displayName = user?.name || user?.phone || 'Owner';
 
   return (
     <header className="sticky top-0 z-30 flex h-16 w-full items-center bg-background/80 backdrop-blur-md px-6 shadow-sm border-b border-border lg:px-10">
@@ -26,16 +39,26 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
           <ThemeToggle />
           
           <div className="hidden flex-col items-end sm:flex">
-            <span className="text-sm font-semibold text-foreground">{user?.phone ?? 'Owner'}</span>
+            <span className="text-sm font-semibold text-foreground">{displayName}</span>
             <span className="text-xs text-muted-foreground capitalize">{user?.is_admin ? 'Admin' : user?.is_equb_admin ? 'Equb Admin' : 'User'}</span>
           </div>
           
-          <div className="relative group">
-            <button className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors">
-              <span className="text-sm font-bold">{user?.phone?.charAt(0) ?? 'O'}</span>
+          <div className="relative group" ref={menuRef}>
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              aria-label="Account menu"
+              onClick={() => setMenuOpen((open) => !open)}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+            >
+              <span className="text-sm font-bold">{displayName.charAt(0).toUpperCase()}</span>
             </button>
-            
-            <div className="absolute right-0 top-full  hidden w-48 rounded-xl bg-card p-2 shadow-xl border border-border group-hover:block">
+
+            <div
+              role="menu"
+              className={`absolute right-0 top-full w-48 rounded-xl bg-card p-2 shadow-xl border border-border ${menuOpen ? 'block' : 'hidden group-hover:block'}`}
+            >
               <button 
                 onClick={logout}
                 className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-destructive/10 transition-colors"

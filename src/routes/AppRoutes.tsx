@@ -47,16 +47,6 @@ const AppRoutes: React.FC = () => {
         </Route>
 
         <Route path="reports" element={<ReportsList />} />
-
-        {/* Placeholder routes */}
-        <Route
-          path="members"
-          element={
-            <div className="p-8 text-center text-muted-foreground">
-              Global members list coming soon
-            </div>
-          }
-        />
       </Route>
 
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

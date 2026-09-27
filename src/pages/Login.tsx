@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { login as loginApi, getProfile } from "../api/auth";
 import toast from "react-hot-toast";
+import { PASSWORD_RESET_MAILTO, SUPPORT_MAILTO } from "../constants/support";
 
 const Login: React.FC = () => {
   const [phone, setPhone] = useState("");
@@ -27,8 +28,13 @@ const Login: React.FC = () => {
       navigate("/dashboard");
       toast.success("Logged in successfully.");
     } catch (err: any) {
-      setError(err.response?.data?.message || "Login failed. Please try again.");
-      toast.error(err.response?.data?.message || "Login failed. Please try again.");
+      // Don't leave a half-authenticated session behind if the profile fetch failed
+      localStorage.removeItem("token");
+      const data = err.response?.data;
+      const message =
+        data?.error || data?.message || data?.detail || "Login failed. Please try again.";
+      setError(message);
+      toast.error(message);
     } finally {
       setIsLoading(false);
     }
@@ -78,7 +84,7 @@ const Login: React.FC = () => {
                   Password
                 </label>
                 <a
-                  href="#"
+                  href={PASSWORD_RESET_MAILTO}
                   className="text-xs font-medium text-primary hover:underline"
                 >
                   Forgot?
@@ -124,7 +130,7 @@ const Login: React.FC = () => {
 
           <p className="mt-8 text-center text-sm text-slate-500">
             Don't have an owner account?{" "}
-            <a href="#" className="font-semibold text-primary hover:underline">
+            <a href={SUPPORT_MAILTO} className="font-semibold text-primary hover:underline">
               Contact Support
             </a>
           </p>

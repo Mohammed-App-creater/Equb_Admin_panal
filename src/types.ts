@@ -6,6 +6,9 @@ export interface User {
   is_admin: boolean;
   is_equb_admin: boolean;
   is_customer: boolean;
+  /** From the owner profile row (EqubAdmin / Admin) */
+  name?: string | null;
+  photo?: string | null;
 }
 
 export interface AuthResponse {
