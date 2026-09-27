@@ -6,6 +6,7 @@ import React, {
   ReactNode,
 } from "react";
 import { User } from "../types";
+import api from "../api/axios";
 
 interface AuthContextType {
   user: User | null;
@@ -43,6 +44,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   };
 
   const logout = () => {
+    // Best effort: invalidate the token on the server too
+    if (localStorage.getItem("token")) {
+      api.post("/logout/").catch(() => {});
+    }
     localStorage.removeItem("token");
     localStorage.removeItem("equb_user");
     setToken(null);

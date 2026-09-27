@@ -14,8 +14,12 @@ import {
 } from "../api/equbs";
 import { EqubType, EqubCategory } from "../types";
 import toast from "react-hot-toast";
+import { useAuth } from "../auth/AuthContext";
 
 const Settings: React.FC = () => {
+  const { user } = useAuth();
+  // Types/categories are shared by all owners; only platform admins may change or delete them.
+  const canManageCatalog = Boolean(user?.is_admin);
   const [activeTab, setActiveTab] = useState<"types" | "categories">("types");
 
   // Types
@@ -276,7 +280,7 @@ const Settings: React.FC = () => {
                         <td className="px-6 py-4 text-sm text-slate-600">{t.description}</td>
                         <td className="px-6 py-4 text-right">
                           <div className="flex justify-end gap-2">
-                            <button
+                            {canManageCatalog && (<button
                               onClick={() => openEditType(t)}
                               className="rounded-lg bg-slate-50 px-3 py-1.5 text-md font-bold text-slate-600 hover:bg-slate-100 transition-colors flex items-center gap-1.5"
                             >
@@ -285,8 +289,8 @@ const Settings: React.FC = () => {
                                 <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                               </svg>
                               Edit
-                            </button>
-                            <button
+                            </button>)}
+                            {canManageCatalog && (<button
                               onClick={() => setDeleteTypeTarget(t)}
                               className="rounded-lg bg-red-50 px-3 py-1.5 text-md font-bold text-red-600 hover:bg-red-100 transition-colors flex items-center gap-1.5"
                             >
@@ -295,7 +299,7 @@ const Settings: React.FC = () => {
                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                               </svg>
                               Delete
-                            </button>
+                            </button>)}
                           </div>
                         </td>
                       </tr>
@@ -347,18 +351,18 @@ const Settings: React.FC = () => {
                     </div>
                     <p className="text-sm text-slate-500 mt-1 line-clamp-2">{c.description}</p>
                     <div className="mt-3 flex gap-2">
-                      <button
+                      {canManageCatalog && (<button
                         onClick={() => openEditCategory(c)}
                         className="rounded-lg bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors"
                       >
                         Edit
-                      </button>
-                      <button
+                      </button>)}
+                      {canManageCatalog && (<button
                         onClick={() => setDeleteCategoryTarget(c)}
                         className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-100 transition-colors"
                       >
                         Delete
-                      </button>
+                      </button>)}
                     </div>
                   </div>
                 </div>
