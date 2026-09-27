@@ -5,6 +5,7 @@ import MainLayout from "../layouts/MainLayout";
 import Dashboard from "../pages/Dashboard";
 import Equbs from "../pages/Equbs";
 import Login from "../pages/Login";
+import ForgotPassword from "../pages/ForgotPassword";
 import Members from "../pages/Members";
 import Payments from "../pages/Payments";
 import Lottery from "../pages/Lottery";
@@ -20,6 +21,7 @@ const AppRoutes: React.FC = () => {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
 
       <Route
         path="/"

@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { login as loginApi, getProfile } from "../api/auth";
 import toast from "react-hot-toast";
-import { PASSWORD_RESET_MAILTO, SUPPORT_MAILTO } from "../constants/support";
+import { SUPPORT_MAILTO } from "../constants/support";
 
 const Login: React.FC = () => {
   const [phone, setPhone] = useState("");
@@ -83,12 +83,12 @@ const Login: React.FC = () => {
                 <label className="text-sm font-semibold text-slate-700">
                   Password
                 </label>
-                <a
-                  href={PASSWORD_RESET_MAILTO}
+                <Link
+                  to="/forgot-password"
                   className="text-xs font-medium text-primary hover:underline"
                 >
                   Forgot?
-                </a>
+                </Link>
               </div>
               <input
                 type="password"
