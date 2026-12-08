@@ -5,8 +5,23 @@ import { login as loginApi, getProfile } from "../api/auth";
 import toast from "react-hot-toast";
 import { SUPPORT_MAILTO } from "../constants/support";
 
+// Ethiopian mobile numbers: 9 digits after +251, starting with 9 (Ethio Telecom) or 7 (Safaricom).
+const PHONE_LENGTH = 9;
+const PHONE_PATTERN = /^[79]\d{8}$/;
+
+/** Keeps only the 9 local digits, so typing or pasting 0911..., 251911... or +251911... all work. */
+const toLocalPhone = (raw: string) => {
+  let digits = raw.replace(/\D/g, "");
+  if (digits.startsWith("251") && digits.length > PHONE_LENGTH) digits = digits.slice(3);
+  digits = digits.replace(/^0+/, "");
+  // The first digit can only be 9 or 7
+  if (digits && !/^[79]/.test(digits)) return "";
+  return digits.slice(0, PHONE_LENGTH);
+};
+
 const Login: React.FC = () => {
   const [phone, setPhone] = useState("");
+  const [phoneError, setPhoneError] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -16,11 +31,15 @@ const Login: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!PHONE_PATTERN.test(phone)) {
+      setPhoneError(`Enter ${PHONE_LENGTH} digits starting with 9 or 7.`);
+      return;
+    }
     setIsLoading(true);
     setError("");
 
     try {
-      const response = await loginApi({ phone, password });
+      const response = await loginApi({ phone: `+251${phone}`, password });
       const token = response.token;
       localStorage.setItem('token', token);
       const profile = await getProfile();
@@ -68,14 +87,29 @@ const Login: React.FC = () => {
               <label className="mb-2 block text-sm font-semibold text-slate-700">
                 Phone Number
               </label>
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                required
-                placeholder="0911 22 33 44"
-                className="w-full rounded-2xl border-slate-200 bg-slate-50 px-4 py-4 text-slate-900 transition-all focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/5 outline-none border"
-              />
+              <div className="flex items-center rounded-2xl border border-slate-200 bg-slate-50 transition-all focus-within:border-primary focus-within:bg-white focus-within:ring-4 focus-within:ring-primary/5">
+                <span className="select-none border-r border-slate-200 px-4 py-4 font-semibold text-slate-900">
+                  +251
+                </span>
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
+                  value={phone}
+                  onChange={(e) => {
+                    setPhone(toLocalPhone(e.target.value));
+                    setPhoneError("");
+                  }}
+                  required
+                  maxLength={PHONE_LENGTH}
+                  placeholder="9XX XXX XXX"
+                  aria-invalid={!!phoneError}
+                  className="w-full min-w-0 rounded-r-2xl bg-transparent px-4 py-4 text-slate-900 outline-none"
+                />
+              </div>
+              {phoneError && (
+                <p className="mt-2 text-xs text-red-600">{phoneError}</p>
+              )}
             </div>
 
             <div>
