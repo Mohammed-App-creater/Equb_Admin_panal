@@ -44,9 +44,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   };
 
   const logout = () => {
-    // Best effort: invalidate the token on the server too
-    if (localStorage.getItem("token")) {
-      api.post("/logout/").catch(() => {});
+    // Revoke the token on the server (best effort). The header is set here
+    // because the request interceptor runs asynchronously, after the token
+    // has already been removed from localStorage below.
+    const currentToken = localStorage.getItem("token");
+    if (currentToken) {
+      api
+        .post("/logout/", null, {
+          headers: { Authorization: `Token ${currentToken}` },
+        })
+        .catch(() => {});
     }
     localStorage.removeItem("token");
     localStorage.removeItem("equb_user");

@@ -15,6 +15,7 @@ import {
   step1Schema,
   step2Schema,
   step3Schema,
+  todayISO,
 } from "../schemas/equb";
 import toast from "react-hot-toast";
 
@@ -127,9 +128,21 @@ const Equbs: React.FC = () => {
         });
         setErrors(fieldErrors);
       }
+      // DRF field errors look like {start_date: ["..."]}; show them on the form.
+      const data = err.response?.data;
+      let serverFieldMessage: string | undefined;
+      if (data && typeof data === "object" && !data.error && !data.detail) {
+        const serverErrors: Record<string, string> = {};
+        Object.entries(data).forEach(([field, msgs]) => {
+          serverErrors[field] = Array.isArray(msgs) ? String(msgs[0]) : String(msgs);
+        });
+        setErrors(serverErrors);
+        serverFieldMessage = Object.values(serverErrors)[0];
+      }
       toast.error(
-        err.response?.data?.error ||
-          err.response?.data?.detail ||
+        data?.error ||
+          data?.detail ||
+          serverFieldMessage ||
           "Failed to create Equb. Please try again."
       );
     } finally {
@@ -564,6 +577,7 @@ const Equbs: React.FC = () => {
                       <input
                         type="date"
                         required
+                        min={todayISO()}
                         value={newEqub.start_date}
                         onChange={(e) => {
                           setNewEqub({
@@ -592,6 +606,7 @@ const Equbs: React.FC = () => {
                       <input
                         type="date"
                         required
+                        min={newEqub.start_date || todayISO()}
                         value={newEqub.end_date}
                         onChange={(e) => {
                           setNewEqub({ ...newEqub, end_date: e.target.value });

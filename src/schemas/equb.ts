@@ -75,13 +75,25 @@ export const step2Schema = createEqubSchema.pick({
   payout_system: true,
   start_date: true,
   end_date: true,
-}).refine(
-  (data) => new Date(data.end_date) > new Date(data.start_date),
-  {
-    message: "End date must be after start date",
-    path: ["end_date"],
-  }
-);
+})
+  .refine((data) => Boolean(data.start_date) && data.start_date >= todayISO(), {
+    message: "Start date cannot be in the past",
+    path: ["start_date"],
+  })
+  .refine(
+    (data) => new Date(data.end_date) > new Date(data.start_date),
+    {
+      message: "End date must be after start date",
+      path: ["end_date"],
+    }
+  );
+
+/** Today's local date as YYYY-MM-DD (same format as <input type="date">). */
+export function todayISO(): string {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
 
 /**
  * STEP 3: Rules

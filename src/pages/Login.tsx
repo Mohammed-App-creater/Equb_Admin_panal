@@ -101,7 +101,6 @@ const Login: React.FC = () => {
                     setPhoneError("");
                   }}
                   required
-                  maxLength={PHONE_LENGTH}
                   placeholder="9XX XXX XXX"
                   aria-invalid={!!phoneError}
                   className="w-full min-w-0 rounded-r-2xl bg-transparent px-4 py-4 text-slate-900 outline-none"
